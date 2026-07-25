@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buscador de Mesas - Cumpleaños del Tata</title>
+    <style>
+        :root {
+            --primary: #2C3E50;
+            --accent: #D4AF37; /* Tono Dorado */
+            --bg: #F8F9FA;
+            --card-bg: #FFFFFF;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+
+        h1 {
+            color: var(--primary);
+            font-size: 1.6rem;
+            margin-bottom: 5px;
+        }
+
+        p.subtitle {
+            color: #666;
+            font-size: 0.95rem;
+            margin-bottom: 25px;
+        }
+
+        .search-box {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #E0E0E0;
+            border-radius: 30px;
+            font-size: 1rem;
+            outline: none;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--accent);
+        }
+
+        .results {
+            margin-top: 20px;
+            text-align: left;
+        }
+
+        .guest-card {
+            background: #FFF9E6;
+            border: 1px solid var(--accent);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+
+        .mesa-number {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: var(--primary);
+            border-bottom: 2px solid var(--accent);
+            padding-bottom: 6px;
+            margin-bottom: 10px;
+        }
+
+        .companions {
+            font-size: 0.88rem;
+            color: #555;
+            line-height: 1.4;
+        }
+
+        .no-result {
+            color: #888;
+            font-style: italic;
+            text-align: center;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🥂 Cumpleaños del Tata</h1>
+    <p class="subtitle">Encuentra tu mesa ingresando tu nombre o apellido</p>
+
+    <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Escribe tu nombre aquí..." oninput="buscarMesa()">
+    </div>
+
+    <div id="resultsContainer" class="results"></div>
+</div>
+
+<script>
+// Base de datos de invitados y mesas
+const mesas = {
+    "Mesa 1": ["Mamá", "Papá", "Tía Lucy", "Tía Lala", "Tía Elisa", "Tío Dago", "Tía Gloria"],
+    "Mesa 2": ["Erick Alvarez", "Karen", "Isidora", "Viko", "Tía Mary", "Patico", "Ariel"],
+    "Mesa 3": ["Andrea Alvarez", "Franklin", "Franco", "Martin", "Boris", "Acompañante Boris", "Felipe Gonzalez"],
+    "Mesa 4": ["Claudio Alvarez", "Valentina Muñoz", "Tía Cristi", "Don Gato", "Juan Astudillo", "Carola Astudillo", "Fabiola Rodriguez"],
+    "Mesa 5": ["Pía Garrido", "Felipe Silva", "Alonso Silva", "Amparo Silva", "Igor Garrido", "Jéssica"],
+    "Mesa 6": ["Peyo Fredes", "Acompañante Familia Fredes", "Mauricio Fredes", "Margarita Fredes", "Acompañante Familia Fredes"],
+    "Mesa 7": ["Paola Garrido", "Eduardo Hernandez", "Francisca Hernandez", "Paola Hernandez", "Gonzalo Hernandez", "Alex Garrido"],
+    "Mesa 8": ["Fernando Moraga", "Margarita Retamal", "Josefina Moraga", "Acompañante Josefina Moraga"],
+    "Mesa 9": ["Moisés Acuña", "Lucía Acuña", "Lorena", "Angélica Díaz", "Cristian Garrido", "Bárbara Aguilera"],
+    "Mesa 10": ["Osvaldo Barros padre", "Familia Barros", "Osvaldo Barros hijo", "Familia Barros", "Lilo", "Benjamin Quitral (Raniyo)"]
+};
+
+function buscarMesa() {
+    const query = document.getElementById('searchInput').value.toLowerCase().trim();
+    const container = document.getElementById('resultsContainer');
+    container.innerHTML = '';
+
+    if (query.length < 2) return;
+
+    let encontrados = [];
+
+    for (const [mesa, integrantes] of Object.entries(mesas)) {
+        const personasCoincidentes = integrantes.filter(nombre => 
+            nombre.toLowerCase().includes(query)
+        );
+
+        if (personasCoincidentes.length > 0) {
+            encontrados.push({
+                mesa: mesa,
+                coincidencias: personasCoincidentes,
+                todos: integrantes
+            });
+        }
+    }
+
+    if (encontrados.length === 0) {
+        container.innerHTML = '<p class="no-result">No se encontraron resultados. Intenta con otra palabra o consulta con el anfitrión.</p>';
+        return;
+    }
+
+    encontrados.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'guest-card';
+        
+        card.innerHTML = `
+            <div class="mesa-number">📍 ${item.mesa}</div>
+            <p style="margin: 4px 0;"><strong>Invitado(s):</strong> ${item.coincidencias.join(', ')}</p>
+            <div class="companions">
+                <strong>Compañeros de mesa:</strong><br>
+                ${item.todos.join(' • ')}
+            </div>
+        `;
+        container.appendChild(card);
+    });
+}
+</script>
+
+</body>
+</html>
